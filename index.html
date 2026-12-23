@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Land of Brawren — DM Master Screen</title>
+<style>
+  :root {
+    --sidebar-bg: #243b2b;
+    --sidebar-text: #f3efe6;
+    --sidebar-accent: #c9a86a;
+    --page-bg: #f4efe4;
+    --card-bg: #fbf8f2;
+    --card-border: #d8ccb8;
+    --ink: #24211d;
+    --muted: #665e53;
+    --accent: #2f523a;
+    --accent-soft: #e3ece5;
+    --header-grad: linear-gradient(135deg, #2d4d37 0%, #4b6b4d 55%, #8a734b 100%);
+    --banner-text: #fdfaf3;
+    --tab-active: #2f523a;
+    --tab-active-text: #ffffff;
+  }
+
+  /* Continent dynamic color themes */
+  body[data-theme="theresh"] {
+    --sidebar-bg: #3b2d22; --sidebar-accent: #d49b54; --page-bg: #f6efe4;
+    --card-bg: #fdf9f2; --card-border: #dec8aa; --ink: #2b1f16; --muted: #6e5744;
+    --accent: #8c4a27; --accent-soft: #f5e5d8;
+    --header-grad: linear-gradient(135deg, #5c2e16 0%, #9b5228 55%, #c98a44 100%);
+    --tab-active: #8c4a27;
+  }
+  body[data-theme="lunarath"] {
+    --sidebar-bg: #1a2036; --sidebar-accent: #c7b8ea; --page-bg: #ebeef7;
+    --card-bg: #f8f9fd; --card-border: #c8cfe6; --ink: #1a1e30; --muted: #555e7d;
+    --accent: #3d3573; --accent-soft: #e3dff7;
+    --header-grad: linear-gradient(135deg, #1b1d3b 0%, #3b3570 60%, #7d6bb5 100%);
+    --tab-active: #3d3573;
+  }
+  body[data-theme="solstice"] {
+    --sidebar-bg: #1e464a; --sidebar-accent: #f4c063; --page-bg: #f8f2e4;
+    --card-bg: #fffcf5; --card-border: #e6d3ad; --ink: #1f3336; --muted: #567174;
+    --accent: #d17a22; --accent-soft: #fff0d6;
+    --header-grad: linear-gradient(135deg, #1c5c63 0%, #359496 50%, #e69d35 100%);
+    --tab-active: #d17a22;
+  }
+  body[data-theme="atheoria"] {
+    --sidebar-bg: #294635; --sidebar-accent: #d9e89e; --page-bg: #eff6ee;
+    --card-bg: #fbfdfb; --card-border: #c6dcc4; --ink: #1e3326; --muted: #526e5c;
+    --accent: #3e7a56; --accent-soft: #dcf0e3;
+    --header-grad: linear-gradient(135deg, #2d5e41 0%, #5c9e73 55%, #a8c97f 100%);
+    --tab-active: #3e7a56;
+  }
+  body[data-theme="kaeloria"] {
+    --sidebar-bg: #1e3445; --sidebar-accent: #9bd8f0; --page-bg: #edf4f8;
+    --card-bg: #f9fcfe; --card-border: #c3d8e6; --ink: #172a38; --muted: #4f6b7d;
+    --accent: #2c6d91; --accent-soft: #d9edf7;
+    --header-grad: linear-gradient(135deg, #1b3b52 0%, #357196 58%, #7cb8d6 100%);
+    --tab-active: #2c6d91;
+  }
+  body[data-theme="solaria"] {
+    --sidebar-bg: #3d1d24; --sidebar-accent: #f0b65f; --page-bg: #f7ece8;
+    --card-bg: #fdf7f5; --card-border: #dec0b8; --ink: #2c151b; --muted: #6e4850;
+    --accent: #8f2d3b; --accent-soft: #f7dce0;
+    --header-grad: linear-gradient(135deg, #4a1622 0%, #8f2d3b 55%, #cf7b36 100%);
+    --tab-active: #8f2d3b;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--page-bg);
+    color: var(--ink);
+    display: flex;
+    min-height: 100vh;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  /* Sidebar */
+  aside.sidebar {
+    width: 245px; flex-shrink: 0;
+    background: var(--sidebar-bg); color: var(--sidebar-text);
+    padding: 20px 16px; display: flex; flex-direction: column; gap: 16px;
+    border-right: 3px solid var(--sidebar-accent);
+  }
+  .brand {
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 12px;
+    padding: 12px; text-align: center; background: rgba(0,0,0,0.18);
+  }
+  .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.5px; color: var(--sidebar-accent); }
+  .brand p { margin: 4px 0 0; font-size: 11px; opacity: 0.85; }
+
+  .nav-list { display: flex; flex-direction: column; gap: 6px; }
+  .nav-btn {
+    background: transparent; color: var(--sidebar-text); border: 1px solid transparent;
+    border-radius: 10px; padding: 10px 12px; text-align: left; font-size: 13px;
+    cursor: pointer; font-weight: 600;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.08); }
+  .nav-btn.active { background: rgba(255,255,255,0.16); border-color: var(--sidebar-accent); color: var(--sidebar-accent); }
+
+  .theme-box {
+    margin-top: auto; background: rgba(0,0,0,0.22);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 12px;
+  }
+  .theme-box label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; color: var(--sidebar-accent); font-weight: 700; }
+  .theme-box select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: #17181c; color: #fff; font-size: 13px; }
+  .closed-badge { margin-top: 8px; font-size: 11px; padding: 6px 8px; border-radius: 8px; background: rgba(255, 190, 90, 0.16); color: #ffd88c; display: none; }
+  .closed-badge.show { display: block; }
+
+  /* Main hub view */
+  .main-wrap {
+    flex: 1; display: grid; grid-template-columns: 1fr 340px;
+    gap: 18px; padding: 18px; max-width: 1520px;
+  }
+  .main-wrap.hidden { display: none; }
+
+  .content-col { display: flex; flex-direction: column; gap: 16px; }
+  .banner {
+    background: var(--header-grad); color: var(--banner-text); border-radius: 16px;
+    padding: 20px 24px; box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .banner h2 { margin: 0; font-size: 22px; }
+  .banner p { margin: 4px 0 0; font-size: 13px; opacity: 0.94; }
+  .pill { background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.28); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card {
+    background: var(--card-bg); border: 1.5px solid var(--card-border);
+    border-radius: 14px; padding: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  }
+  .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+
+  .holiday-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .h-chip { font-size: 11px; padding: 4px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--card-border); font-weight: 600; cursor: pointer; }
+  .h-chip.active { background: var(--tab-active); color: var(--tab-active-text); border-color: var(--tab-active); }
+
+  table.cal-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.cal-table th, table.cal-table td { border: 1px solid var(--card-border); padding: 6px 8px; text-align: left; }
+  table.cal-table th { background: var(--accent-soft); color: var(--accent); }
+
+  .continent-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .c-pill { font-size: 12px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--ink); cursor: pointer; font-weight: 600; }
+  .c-pill.active { background: var(--tab-active); color: var(--tab-active-text); border-color: var(--tab-active); }
+  .rule-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+
+  textarea, input[type="text"], input[type="number"], select.inline-select {
+    width: 100%; border: 1px solid var(--card-border); border-radius: 8px;
+    padding: 8px 10px; background: #fff; color: var(--ink); font-size: 13px; margin-bottom: 8px;
+  }
+  .btn { background: var(--tab-active); color: var(--tab-active-text); border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn.secondary { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--card-border); }
+  .dice-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .roll-log { margin-top: 8px; max-height: 125px; overflow-y: auto; font-size: 12px; background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; }
+
+  aside.roster {
+    background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px; height: fit-content; position: sticky; top: 18px;
+  }
+  .roster h3 { margin: 0; font-size: 15px; color: var(--accent); }
+  .roster-sub { font-size: 11px; color: var(--muted); margin: -6px 0 4px; }
+
+  .player-card { border: 1px solid var(--card-border); border-radius: 12px; padding: 10px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .player-top { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  .portrait {
+    width: 48px; height: 48px; border-radius: 10px; background: var(--accent-soft);
+    border: 1.5px solid var(--card-border); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: var(--accent); font-size: 14px; flex-shrink: 0;
+  }
+  .player-meta strong { display: block; font-size: 13px; }
+  .player-meta span { font-size: 11px; color: var(--muted); }
+  .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; font-size: 11px; background: var(--accent-soft); padding: 6px; border-radius: 8px; text-align: center; }
+  .char-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .char-tab { font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--card-border); background: var(--card-bg); color: var(--ink); cursor: pointer; font-weight: 600; }
+  .char-tab.active { background: var(--tab-active); color: var(--tab-active-text); border-color: var(--tab-active); }
+
+  /* Dedicated Separate Character Sheet Page */
+  .sheet-page {
+    display: none; flex: 1; padding: 24px; max-width: 1160px; margin: 0 auto; width: 100%;
+  }
+  .sheet-page.active { display: block; }
+
+  .sheet-topbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .sheet-switcher { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sheet-switch-btn {
+    padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--pc-border, #c9b49c);
+    background: #fff; color: var(--pc-ink, #2b211a); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sheet-switch-btn.active { background: var(--pc-accent, #7a4f38); color: #fff; border-color: var(--pc-accent, #7a4f38); }
+
+  .scrapbook-frame {
+    background: var(--pc-bg, #fdf7f2);
+    color: var(--pc-ink, #2b211a);
+    border: 3px dashed var(--pc-border, #c9b49c);
+    outline: 6px solid var(--pc-outer, #f3e6d8);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+  }
+  .lace-header {
+    background: var(--pc-banner, linear-gradient(120deg, #6b527a, #9e7bb5));
+    color: #fff;
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .lace-header h2 { margin: 0; font-size: 26px; }
+  .lace-header p { margin: 4px 0 0; font-size: 13px; opacity: 0.94; }
+
+  .sheet-grid { display: grid; grid-template-columns: 310px 1fr; gap: 20px; }
+  .profile-box {
+    background: var(--pc-panel, #ffffff);
+    border: 2px solid var(--pc-border, #d8c3ae);
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+  }
+  .big-portrait {
+    width: 100%; aspect-ratio: 1 / 1; max-height: 250px;
+    border-radius: 16px;
+    background: var(--pc-soft, #f2e8f7);
+    border: 3px double var(--pc-accent, #7a4f38);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 54px; font-weight: 800; color: var(--pc-accent, #7a4f38);
+    margin: 0 auto 14px;
+  }
+  .vitals-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .vital-pill { background: var(--pc-soft, #f3ece4); border: 1px solid var(--pc-border, #d8c3ae); border-radius: 12px; padding: 8px; font-size: 12px; }
+
+  .details-col { display: flex; flex-direction: column; gap: 16px; }
+  .sheet-card {
+    background: var(--pc-panel, #ffffff);
+    border: 2px solid var(--pc-border, #d8c3ae);
+    border-radius: 18px;
+    padding: 18px;
+  }
+  .sheet-card h4 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--pc-accent, #7a4f38); }
+  .stat-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; text-align: center; }
+  .stat-box { background: var(--pc-soft, #f3ece4); border: 1px solid var(--pc-border, #d8c3ae); border-radius: 12px; padding: 10px 6px; font-size: 13px; }
+  .msg-log { background: var(--pc-soft, #f3ece4); border-radius: 12px; padding: 12px; font-size: 13px; }
+
+  @media (max-width: 1060px) {
+    .main-wrap { grid-template-columns: 1fr; }
+    aside.roster { position: static; }
+    .sheet-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-theme="theresh">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>BRAWREN DM HUB</h1>
+      <p>The Land of Brawren • Live Screen</p>
+    </div>
+
+    <div class="nav-list">
+      <button class="nav-btn active" onclick="showHubSection('sec-calendar', this)">📅 Seasonal Calendar</button>
+      <button class="nav-btn" onclick="showHubSection('sec-rules', this)">📜 Rules & Continents</button>
+      <button class="nav-btn" onclick="showHubSection('sec-comms', this)">✉️ Player Messages & Sync</button>
+      <button class="nav-btn" onclick="showHubSection('sec-dice', this)">🎲 Dice Roller</button>
+      <button class="nav-btn" onclick="showHubSection('sec-notes', this)">📝 Encounter & Notes</button>
+    </div>
+
+    <div class="theme-box">
+      <label for="themeSelect">Continent Color Theme</label>
+      <select id="themeSelect" onchange="applyTheme(this.value)">
+        <option value="theresh" selected>Theresh (Fall — Autumn Amber)</option>
+        <option value="lunarath">Lunarath (Moon — Midnight Indigo)</option>
+        <option value="solstice">Solstice (Summer — Teal & Gold)</option>
+        <option value="atheoria">Atheoria (Spring — Skyfolk Meadow)</option>
+        <option value="kaeloria">Kaeloria (Winter — Frost Slate)</option>
+        <option value="solaria">Solaria (CLOSED — Crimson/Gold)</option>
+      </select>
+      <div id="closedBadge" class="closed-badge">
+        🔒 Solaria is a closed continent (DM-only; excluded from PC sync).
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN DM HUB VIEW -->
+  <div class="main-wrap" id="hubView">
+    <div class="content-col">
+      <header class="banner">
+        <div>
+          <h2>The Land of Brawren — DM Master Screen</h2>
+          <p id="bannerSub">Active Continent: Theresh (Open (Fall)) • Holiday: Samhain Eve</p>
+        </div>
+        <div class="pill" id="activeThemePill">Theme: Theresh</div>
+      </header>
+
+      <div class="grid-2">
+        <section class="card" id="sec-calendar">
+          <h3>📅 In-Game Seasonal & Slavic Calendar <span class="pill" style="background:var(--accent-soft);color:var(--accent);" id="selectedHolidayLabel">Samhain</span></h3>
+          <div class="holiday-chips" id="holidayChips"></div>
+          <table class="cal-table">
+            <thead>
+              <tr><th>Holiday</th><th>Season / Continent</th><th>Deity</th><th>Notes</th></tr>
+            </thead>
+            <tbody id="holidayTableBody"></tbody>
+          </table>
+        </section>
+
+        <section class="card" id="sec-rules">
+          <h3>📜 Rules & Continent Cheat Sheet</h3>
+          <div class="continent-pills" id="continentPills"></div>
+          <div id="continentRuleBox"></div>
+        </section>
+      </div>
+
+      <div class="grid-2">
+        <section class="card" id="sec-comms">
+          <h3>✉️ Send Message to Player Doc & Sync</h3>
+          <label style="font-size:12px;font-weight:600;">Target Player (Rayden & Sammy omitted)</label>
+          <select id="msgPlayerSelect" class="inline-select"></select>
+          <textarea id="msgText" rows="3" placeholder="Write a secret clue, whisper, or update..."></textarea>
+          <input type="text" id="scriptUrlInput" placeholder="Optional: Paste Google Apps Script /exec URL" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" onclick="sendMessage()">Send Message</button>
+            <button class="btn secondary" onclick="syncOpenRaces()">🔄 Sync Open Races (No Solaria)</button>
+          </div>
+          <div id="commsStatus" style="font-size:12px;color:var(--accent);margin-top:8px;"></div>
+        </section>
+
+        <section class="card" id="sec-dice">
+          <h3>🎲 DM Dice Roller</h3>
+          <div class="dice-row">
+            <button class="btn secondary" onclick="rollDie(4)">d4</button>
+            <button class="btn secondary" onclick="rollDie(6)">d6</button>
+            <button class="btn secondary" onclick="rollDie(8)">d8</button>
+            <button class="btn secondary" onclick="rollDie(10)">d10</button>
+            <button class="btn secondary" onclick="rollDie(12)">d12</button>
+            <button class="btn secondary" onclick="rollDie(20)">d20</button>
+            <button class="btn secondary" onclick="rollDie(100)">d100</button>
+          </div>
+          <input type="number" id="diceMod" value="0" placeholder="Modifier (e.g. +4 or -2)" />
+          <div class="roll-log" id="rollLog">No rolls yet this session.</div>
+        </section>
+      </div>
+
+      <section class="card" id="sec-notes">
+        <h3>📝 Session Notes & Encounter Scratchpad</h3>
+        <textarea id="dmNotes" rows="4" placeholder="Track initiative, NPC reactions, or clues..."></textarea>
+        <button class="btn secondary" onclick="saveNotes()">Save Notes Locally</button>
+        <span id="notesSavedMsg" style="font-size:12px;color:var(--muted);margin-left:8px;"></span>
+      </section>
+    </div>
+
+    <aside class="roster">
+      <h3>Party Roster (Tabbed Multi-PC)</h3>
+      <div class="roster-sub">Rayden & Sammy excluded • Click card to open full sheet page</div>
+      <div id="rosterContainer"></div>
+    </aside>
+  </div>
+
+  <!-- SEPARATE CLICKABLE CHARACTER SHEET PAGE -->
+  <section class="sheet-page" id="sheetPage">
+    <div class="sheet-topbar">
+      <button class="btn" onclick="backToHub()">← Back to DM Hub</button>
+      <div class="sheet-switcher" id="sheetSwitcher"></div>
+    </div>
+    <div id="sheetContent"></div>
+  </section>
+
+  <script>
+    const HOLIDAYS = [
+      { name: "Yule", season: "Winter / Kaeloria", deity: "Yuki", notes: "Midwinter festival of returning light." },
+      { name: "Imbolc", season: "Late Winter / Atheoria", deity: "Yuki & Kore", notes: "Akio & Ren; spirits of love & Agape." },
+      { name: "Ostara", season: "Spring / Atheoria", deity: "Kore", notes: "Spring equinox & Skyfolk renewal." },
+      { name: "Beltane", season: "Late Spring / Solstice", deity: "Kore & Suvi", notes: "Fire festival & warm-season shift." },
+      { name: "Litha", season: "Summer / Solstice", deity: "Suvi", notes: "Summer solstice & peak warmth." },
+      { name: "Mabon", season: "Early Fall / Theresh", deity: "Orla", notes: "Autumn equinox & harvest." },
+      { name: "Samhain", season: "Late Fall / Theresh", deity: "Orla", notes: "Active campaign window; veil thins." }
+    ];
+
+    const CONTINENTS = {
+      theresh: { label: "Theresh", status: "Open (Fall)", rules: ["Races: Saytar, Moss Kin, Damphir, Dwarf, Gobby.", "Magic: Crafter, Natural, Elemental; 0 Mana stops spellcasting.", "Exhaustion: Pushing past limits risks disadvantage on rolls."] },
+      lunarath: { label: "Lunarath", status: "Open (Moon)", rules: ["Races: Moon Blessed, Dark Elf, Moon Kin, Dark Folk, Star Seer.", "Strong ties to Dark, Spirit, and Lunar affinities."] },
+      solstice: { label: "Solstice", status: "Open (Summer)", rules: ["Races: EloFae, Ocean Kin, Selkie, Sea Folk, Frokie.", "Water & elemental warmth bonuses; coastal travel hazards."] },
+      atheoria: { label: "Atheoria", status: "Open (Spring)", rules: ["Races: Rabbit Kin, Shroomlings, Flora Elf, Skyfolk, Fae.", "Updated from Mountain Walker to Skyfolk for PC parity."] },
+      kaeloria: { label: "Kaeloria", status: "Open (Winter)", rules: ["Races: Winter variants, Human, Fire Elemental, Winter Elf, Winter Kin.", "Severe cold & furnace survival rules in northern settlements."] },
+      solaria: { label: "Solaria", status: "CLOSED (DM-Only)", rules: ["Locked continent — excluded from PC race sync & player views.", "Contains Hi-ka (Elia) lore, Da-Raion, Da-Zo, and Da-Ryuu notes."] }
+    };
+
+    // Rayden (Shade) and Sammy (Blorgin) omitted.
+    // Each character has its own cozy/scrapbook/lace/blog palette & vibe.
+    const PLAYERS = [
+      {
+        player: "Wyatt",
+        chars: [
+          {
+            id: "hou-rhys", name: "Hou-Rhys", initials: "HR", race: "Moon-Blessed", cls: "Arcanist", magic: "Crafter",
+            hp: "300/300", ac: 16, mana: "300/300", birthplace: "Lunarath", song: "Wolf Like Me — The Listros",
+            stats: { STR: 19, CON: 19, DEX: 23, INT: 24, NAT: 21, CHA: 15 },
+            items: "Shiftblade, Ignition Cloth gloves, Ink & Brush, Alchemy Book",
+            notes: "Former natural mage who lost his refining organ in Solarian captivity; Fire +13, Dark +12.",
+            theme: { bg: "#f6f2fc", outer: "#e4d8f2", panel: "#ffffff", border: "#c6b2de", soft: "#efe8f8", accent: "#5b3f8c", banner: "linear-gradient(120deg,#4a3373,#7b5ea8)" }
+          }
+        ]
+      },
+      {
+        player: "Avery",
+        chars: [
+          {
+            id: "ber", name: "Ber", initials: "BE", race: "Fire Elemental", cls: "Support (Alchemist)", magic: "Elemental",
+            hp: "150/150", ac: 0, mana: "720", birthplace: "Sneg, Kaeloria", song: "Bitch — Hannah Grae",
+            stats: { STR: 21, CON: 16, DEX: 15, INT: 18, NAT: 16, CHA: 20 },
+            items: "Furnace stonework charm, Alchemical flame flasks",
+            notes: "Temperamental fire-troll/elemental from Sneg; Fire +7, Water -4.",
+            theme: { bg: "#fdf3ee", outer: "#f5d9cb", panel: "#fffaf7", border: "#e2a98e", soft: "#fce6dc", accent: "#b54b27", banner: "linear-gradient(120deg,#9c351b,#d96b38)" }
+          },
+          {
+            id: "aphra", name: "Aphra", initials: "AP", race: "Rabbit Kin", cls: "TBD", magic: "TBD",
+            hp: "TBD", ac: 0, mana: "TBD", birthplace: "Pigi, Atheoria", song: "Electric Love / Harpy Hare",
+            stats: { STR: "-", CON: "-", DEX: "-", INT: "-", NAT: "-", CHA: "-" },
+            items: "Traveler's gear",
+            notes: "5'11" Rabbit Kin from Pigi, Atheoria.",
+            theme: { bg: "#fcf5f8", outer: "#f3dce7", panel: "#ffffff", border: "#e3b8cd", soft: "#fae8f1", accent: "#9e4d73", banner: "linear-gradient(120deg,#8f4468,#c97ca1)" }
+          }
+        ]
+      },
+      {
+        player: "Brendan",
+        chars: [
+          {
+            id: "tempest-hu", name: "Tempest Hu", initials: "TH", race: "Dark Elf", cls: "Spirit Keeper", magic: "Crafter",
+            hp: "87", ac: 0, mana: "70", birthplace: "Lunarath", song: "Whispering to the Past",
+            stats: { STR: 13, CON: 12, DEX: 13, INT: 16, NAT: 15, CHA: 17 },
+            items: "Bow, Handbow, Fencing blade, Dagger, Damned Spear, Fortune Card",
+            notes: "Chasing his perfect future; The Mist +7, Dark +5.",
+            theme: { bg: "#f1f3fa", outer: "#d7dced", panel: "#fcfdff", border: "#aeb8d6", soft: "#e5e9f5", accent: "#394875", banner: "linear-gradient(120deg,#283459,#55689e)" }
+          },
+          {
+            id: "pete", name: "Pete Hammerten", initials: "PH", race: "Dwarf", cls: "Brawler", magic: "Natural",
+            hp: "54", ac: "TBD", mana: "75", birthplace: "The ScotSea", song: "I'm Still Here",
+            stats: { STR: 18, CON: 14, DEX: 15, INT: 10, NAT: "-", CHA: 15 },
+            items: "Anchor [5d8+5], Hand crossbow, Warhammer, Flask of liquor",
+            notes: "Guard & bartender at Moonlow Tavern; Earth/Metal/Ore/Sand.",
+            theme: { bg: "#faf3e8", outer: "#ead8be", panel: "#fffdf9", border: "#cfa978", soft: "#f4e6d0", accent: "#7d4e24", banner: "linear-gradient(120deg,#633b19,#9e6634)" }
+          }
+        ]
+      },
+      {
+        player: "Shape",
+        chars: [
+          {
+            id: "dibble", name: "Dibble", initials: "DB", race: "Gobby", cls: "Spirit Keeper", magic: "Crafter",
+            hp: "15", ac: "TBD", mana: "10", birthplace: "TBD", song: "TBD",
+            stats: { STR: 19, CON: 15, DEX: 13, INT: 11, NAT: 15, CHA: 10 },
+            items: "Olive-green craft charms, bond with Needleworks",
+            notes: "Age 4 Gobby (#81864A); desensitized to arson.",
+            theme: { bg: "#f4f6ec", outer: "#dce2c8", panel: "#fcfdf9", border: "#b3bf8e", soft: "#e9eed9", accent: "#5a6633", banner: "linear-gradient(120deg,#485426,#7a8a45)" }
+          }
+        ]
+      },
+      {
+        player: "Trin",
+        chars: [
+          {
+            id: "rye-meti", name: '"Rye" Meti', initials: "RM", race: "Raigaar", cls: "Tavernkeep", magic: "Natural",
+            hp: "100", ac: "TBD", mana: "87", birthplace: "Solstice", song: "I'm A Survivor",
+            stats: { STR: 17, CON: 22, DEX: 19, INT: 15, NAT: 15, CHA: 22 },
+            items: "Hunter's Claws, Small Sickle, Handaxes, Cook's Utensils",
+            notes: "Chef & tavernkeep; Light +6, Fire +2, Dark -2.",
+            theme: { bg: "#fef7e8", outer: "#f4dfb8", panel: "#fffdf8", border: "#e2ba74", soft: "#fcf0d5", accent: "#9e6216", banner: "linear-gradient(120deg,#854e0c,#d48c2a)" }
+          }
+        ]
+      },
+      {
+        player: "Logan",
+        chars: [
+          {
+            id: "needleworks", name: "Needleworks", initials: "NW", race: "Ghost Ocean Kin", cls: "Weaver", magic: "Natural",
+            hp: "90/90", ac: "TBD", mana: "50/75", birthplace: "Solstice", song: "Here Come The Cats",
+            stats: { STR: 12, CON: 15, DEX: 15, INT: 18, NAT: 16, CHA: 16 },
+            items: "Attuned Knife Heart",
+            notes: "Haunt [DARK] & Waterchoke [WATER]; bound to Dibble.",
+            theme: { bg: "#eef8f7", outer: "#cde5e2", panel: "#fbffff", border: "#9ec9c4", soft: "#dff1ef", accent: "#2c6e69", banner: "linear-gradient(120deg,#1e5450,#48948e)" }
+          }
+        ]
+      },
+      {
+        player: "Memphis",
+        chars: [
+          {
+            id: "sias", name: "Sias", initials: "SI", race: "Star Seer / MistBorn", cls: "Arcanist", magic: "Crafter",
+            hp: "80/72", ac: 0, mana: "90/80", birthplace: "Lunarath/Mist", song: "No Longer You",
+            stats: { STR: 11, CON: 11, DEX: 15, INT: 26, NAT: 17, CHA: 11 },
+            items: "Head wraps, Staff, 5 mist charms, Moon charm, Memory charm",
+            notes: "Spirit +5, Dark +3, Light -5; 2557 yrs old.",
+            theme: { bg: "#f4f1fa", outer: "#dbd3ec", panel: "#fdfcff", border: "#b3a3d4", soft: "#e8e2f5", accent: "#4e397a", banner: "linear-gradient(120deg,#39275e,#6d52a8)" }
+          }
+        ]
+      }
+    ];
+
+    const activeCharIdx = PLAYERS.map(() => 0);
+    const playerMessages = {};
+    let currentContinent = "theresh";
+
+    function initCalendar() {
+      const chips = document.getElementById("holidayChips");
+      const tbody = document.getElementById("holidayTableBody");
+      HOLIDAYS.forEach(h => {
+        const chip = document.createElement("button");
+        chip.className = "h-chip" + (h.name === "Samhain" ? " active" : "");
+        chip.textContent = h.name;
+        chip.onclick = () => {
+          document.querySelectorAll(".h-chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          document.getElementById("selectedHolidayLabel").textContent = h.name;
+        };
+        chips.appendChild(chip);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><strong>${h.name}</strong></td><td>${h.season}</td><td>${h.deity}</td><td>${h.notes}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function initContinents() {
+      const pills = document.getElementById("continentPills");
+      Object.entries(CONTINENTS).forEach(([key, info]) => {
+        const btn = document.createElement("button");
+        btn.className = "c-pill" + (key === currentContinent ? " active" : "");
+        btn.textContent = info.label;
+        btn.dataset.key = key;
+        btn.onclick = () => {
+          document.getElementById("themeSelect").value = key;
+          applyTheme(key);
+        };
+        pills.appendChild(btn);
+      });
+      renderContinentRules();
+    }
+
+    function applyTheme(key) {
+      currentContinent = key;
+      document.body.setAttribute("data-theme", key);
+      const info = CONTINENTS[key];
+      document.getElementById("activeThemePill").textContent = `Theme: ${info.label}`;
+      document.getElementById("bannerSub").textContent = `Active Continent: ${info.label} (${info.status}) • Holiday: Samhain Eve`;
+      document.getElementById("closedBadge").classList.toggle("show", key === "solaria");
+      document.querySelectorAll(".c-pill").forEach(p => p.classList.toggle("active", p.dataset.key === key));
+      renderContinentRules();
+    }
+
+    function renderContinentRules() {
+      const info = CONTINENTS[currentContinent];
+      document.getElementById("continentRuleBox").innerHTML =
+        `<div style="font-size:12px;font-weight:700;color:var(--accent);">${info.label} — ${info.status}</div>` +
+        `<ul class="rule-list">${info.rules.map(r => `<li>${r}</li>`).join("")}</ul>`;
+    }
+
+    function initRosterAndComms() {
+      const container = document.getElementById("rosterContainer");
+      const select = document.getElementById("msgPlayerSelect");
+      container.innerHTML = "";
+      select.innerHTML = "";
+
+      PLAYERS.forEach((p, pIdx) => {
+        const opt = document.createElement("option");
+        opt.value = p.player;
+        opt.textContent = `${p.player} (${p.chars.map(c => c.name).join(" / ")})`;
+        select.appendChild(opt);
+
+        const card = document.createElement("div");
+        card.className = "player-card";
+        const cIdx = activeCharIdx[pIdx];
+        const c = p.chars[cIdx];
+
+        const tabsHtml = p.chars.length > 1
+          ? `<div class="char-tabs">${p.chars.map((ch, i) =>
+              `<button class="char-tab ${i === cIdx ? "active" : ""}" onclick="switchChar(${pIdx}, ${i})">${ch.name}</button>`
+            ).join("")}</div>`
+          : "";
+
+        card.innerHTML = `
+          ${tabsHtml}
+          <div class="player-top" onclick="openSheetPage(${pIdx}, ${cIdx})">
+            <div class="portrait">${c.initials}</div>
+            <div class="player-meta">
+              <strong>${c.name} <span style="font-weight:500;color:var(--muted);">(${p.player})</span></strong>
+              <span>${c.race} • ${c.cls} • ${c.magic}</span>
+            </div>
+          </div>
+          <div class="stats-strip">
+            <div><strong>HP</strong><br/>${c.hp}</div>
+            <div><strong>AC</strong><br/>${c.ac}</div>
+            <div><strong>Mana</strong><br/>${c.mana}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function switchChar(pIdx, cIdx) {
+      activeCharIdx[pIdx] = cIdx;
+      initRosterAndComms();
+    }
+
+    function openSheetPage(pIdx, cIdx) {
+      const p = PLAYERS[pIdx];
+      const c = p.chars[cIdx];
+      const t = c.theme;
+
+      document.getElementById("hubView").classList.add("hidden");
+      const page = document.getElementById("sheetPage");
+      page.classList.add("active");
+
+      // Build direct switcher pills across all characters
+      const switcher = document.getElementById("sheetSwitcher");
+      switcher.innerHTML = "";
+      PLAYERS.forEach((pl, pi) => {
+        pl.chars.forEach((ch, ci) => {
+          const btn = document.createElement("button");
+          btn.className = "sheet-switch-btn" + (pi === pIdx && ci === cIdx ? " active" : "");
+          btn.textContent = ch.name;
+          btn.onclick = () => openSheetPage(pi, ci);
+          switcher.appendChild(btn);
+        });
+      });
+
+      const statsHtml = Object.entries(c.stats)
+        .map(([k, v]) => `<div class="stat-box"><strong>${k}</strong><br/>${v}</div>`).join("");
+      const msgs = (playerMessages[p.player] || []).map(m => `<div>• ${m}</div>`).join("") || "<em>No DM messages sent to this player yet.</em>";
+
+      document.getElementById("sheetContent").innerHTML = `
+        <div class="scrapbook-frame" style="--pc-bg:${t.bg};--pc-outer:${t.outer};--pc-panel:${t.panel};--pc-border:${t.border};--pc-soft:${t.soft};--pc-accent:${t.accent};--pc-banner:${t.banner};">
+          <div class="lace-header">
+            <div>
+              <h2>${c.name}</h2>
+              <p>Player: ${p.player} • ${c.race} • ${c.cls} • ${c.magic}</p>
+            </div>
+            <div class="pill">Birthplace: ${c.birthplace}</div>
+          </div>
+          <div class="sheet-grid">
+            <div class="profile-box">
+              <div class="big-portrait">${c.initials}</div>
+              <div style="font-weight:700;font-size:15px;">${c.name}</div>
+              <div style="font-size:12px;opacity:0.75;margin-top:4px;">🎵 ${c.song}</div>
+              <div class="vitals-row">
+                <div class="vital-pill"><strong>HP</strong><br/>${c.hp}</div>
+                <div class="vital-pill"><strong>AC</strong><br/>${c.ac}</div>
+                <div class="vital-pill"><strong>Mana</strong><br/>${c.mana}</div>
+              </div>
+            </div>
+            <div class="details-col">
+              <div class="sheet-card">
+                <h4>Ability Scores</h4>
+                <div class="stat-grid">${statsHtml}</div>
+              </div>
+              <div class="sheet-card">
+                <h4>Equipment & Magic Notes</h4>
+                <p style="margin:0 0 8px;font-size:14px;"><strong>Items:</strong> ${c.items}</p>
+                <p style="margin:0;font-size:14px;"><strong>Lore & Modifiers:</strong> ${c.notes}</p>
+              </div>
+              <div class="sheet-card">
+                <h4>DM Messages Log</h4>
+                <div class="msg-log">${msgs}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToHub() {
+      document.getElementById("sheetPage").classList.remove("active");
+      document.getElementById("hubView").classList.remove("hidden");
+    }
+
+    function showHubSection(id, btn) {
+      backToHub();
+      document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function rollDie(sides) {
+      const mod = parseInt(document.getElementById("diceMod").value || "0", 10);
+      const raw = Math.floor(Math.random() * sides) + 1;
+      const total = raw + mod;
+      const modStr = mod >= 0 ? `+${mod}` : `${mod}`;
+      const log = document.getElementById("rollLog");
+      if (log.textContent.includes("No rolls yet")) log.innerHTML = "";
+      log.innerHTML = `<div><strong>1d${sides}${modStr} = ${total}</strong> (raw ${raw})</div>` + log.innerHTML;
+    }
+
+    async function sendMessage() {
+      const player = document.getElementById("msgPlayerSelect").value;
+      const message = document.getElementById("msgText").value.trim();
+      const url = document.getElementById("scriptUrlInput").value.trim();
+      const status = document.getElementById("commsStatus");
+      if (!message) return;
+
+      playerMessages[player] = playerMessages[player] || [];
+      playerMessages[player].unshift(`${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}: ${message}`);
+      document.getElementById("msgText").value = "";
+
+      if (url) {
+        try {
+          await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "sendMessage", player, message }) });
+          status.textContent = `Sent to ${player}'s Google Doc tab & logged on their sheet page.`;
+        } catch (e) {
+          status.textContent = `Logged on ${player}'s sheet page (Apps Script request failed).`;
+        }
+      } else {
+        status.textContent = `Logged on ${player}'s sheet page (add Apps Script URL to push to Google Docs).`;
+      }
+    }
+
+    async function syncOpenRaces() {
+      const url = document.getElementById("scriptUrlInput").value.trim();
+      const status = document.getElementById("commsStatus");
+      if (!url) {
+        status.textContent = "Ready: Solaria excluded; open continents (Lunarath, Solstice, Atheoria [Skyfolk], Theresh, Kaeloria).";
+        return;
+      }
+      await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "syncRaces", excluded: ["Solaria"] }) });
+      status.textContent = "Triggered open-continent race sync (Solaria excluded).";
+    }
+
+    function saveNotes() {
+      localStorage.setItem("brawren_dm_notes", document.getElementById("dmNotes").value);
+      document.getElementById("notesSavedMsg").textContent = "Saved!";
+    }
+
+    initCalendar();
+    initContinents();
+    initRosterAndComms();
+    document.getElementById("dmNotes").value = localStorage.getItem("brawren_dm_notes") || "";
+  </script>
+</body>
+</html>
